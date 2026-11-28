@@ -18,8 +18,8 @@
   --hazard: #f4c430;
   --free: #38d18a;
   --taken: #ff5a4f;
-  --vip: #a78bfa;
-  --normal: #62a0ea;
+  --vip: #f4c430;
+  --normal: #38d18a;
   --emerg: #ff5a4f;
   color-scheme: dark;
 }
@@ -137,16 +137,47 @@ header.top {
 .car svg { width: 100%; height: 100%; display: block; color: var(--c); filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .55)); }
 .car .plate {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(calc(var(--rot) * -1));
-  background: #f4f1e6; color: #14171c; border-radius: 2px; padding: 0 3px; white-space: nowrap;
-  font: 700 12px/15px "Barlow Condensed", sans-serif; letter-spacing: .04em;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .45);
+  background: var(--pc); color: #14171c; border-radius: 3px; padding: 1px 5px 2px; white-space: nowrap;
+  display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6);
 }
+.car .plate b { font: 700 13px/14px "Barlow Condensed", sans-serif; letter-spacing: .04em; }
+.car .plate i { font: 600 11px/11px "Barlow Condensed", sans-serif; font-style: normal; }
 .siren-a, .siren-b { animation: siren .7s steps(1) infinite; }
 .siren-b { animation-delay: .35s; }
 @keyframes siren { 0%, 100% { fill: #ff5a4f; } 50% { fill: #5ab0ff; } }
 
+/* ---------- live output bar ---------- */
+.live {
+  position: sticky; top: 0; z-index: 20; margin: 0 0 12px; padding: 8px 14px 9px;
+  background: #0f1217; border: 1px solid var(--rule); border-left: 4px solid var(--hazard); border-radius: 8px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .45);
+}
+.live-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
+.live-title { font: 600 15px "Barlow Condensed", sans-serif; color: var(--muted); }
+.live-demo { display: none; flex: 1 1 360px; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.live.demo-on .live-demo { display: flex; }
+.demo-cap { flex: 1 1 260px; font-weight: 500; color: var(--hazard); text-align: right; }
+.live-demo .btn { padding: 5px 12px; }
+.live-lines { list-style: none; margin: 3px 0 0; padding: 0; }
+.live-lines li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; font-size: 15px; line-height: 1.4; padding: 1px 0; }
+.live-lines li.idle { display: block; color: var(--muted); }
+@media (max-width: 980px), (max-height: 640px) { .live { position: static; } }
+
+/* ---------- code panel ---------- */
+.stack { display: grid; gap: 16px; align-content: start; }
+.cx-note { margin: -6px 0 12px; font-size: 13px; color: var(--hazard); }
+.code-op { font: 600 16px "Barlow Condensed", sans-serif; margin: 0 0 6px; }
+.code { font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.cl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 2px 8px; border-left: 3px solid transparent; color: #8a94a7; }
+.cl code { font: inherit; white-space: pre; overflow-x: auto; }
+.cl .cx { font: 600 14px "Barlow Condensed", sans-serif; white-space: nowrap; align-self: center; }
+.cl.on { color: var(--paint); background: rgba(255, 255, 255, .05); border-left-color: var(--d); }
+.cl.on .cx { color: var(--hazard); }
+.code-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+
 /* ---------- desk: controls + log ---------- */
-.desk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.desk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
 .panel { background: var(--slate); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 18px; }
 .panel h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .01em; }
 .panel .why { margin: 2px 0 12px; color: var(--muted); font-size: 14px; }
@@ -224,10 +255,23 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
     </div>
     <div class="top-actions">
       <button class="btn primary" id="btnDemo">Play demo</button>
+      <button class="btn" id="btnStepDemo">Demo step by step</button>
       <button class="btn" id="btnSample">Load sample data</button>
       <button class="btn quiet" id="btnReset">Reset</button>
     </div>
   </header>
+
+  <section class="live" id="live" aria-label="Live output">
+    <div class="live-top">
+      <span class="live-title">Live output: what is happening right now</span>
+      <div class="live-demo">
+        <span class="demo-cap" id="demoCap" role="status"></span>
+        <button class="btn primary" id="btnNext" hidden>Next step</button>
+        <button class="btn quiet" id="btnStop">Stop demo</button>
+      </div>
+    </div>
+    <ol class="live-lines" id="liveLines"><li class="idle">Nothing is running yet. Use the attendant desk or play the demo.</li></ol>
+  </section>
 
   <p class="swipe">Swipe the parking lot sideways to see all the bays.</p>
   <section class="lot-wrap" aria-label="Parking lot">
@@ -235,7 +279,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
       <div class="scene" id="scene">
         <div class="kerb top">
           <strong>Waiting lane</strong>
-          <span>Queue: first car in is the first car out.</span>
+          <span>Queue: first car in is the first car out. Joining the back and leaving the front both take O(1).</span>
         </div>
         <div class="road lane" id="lane"></div>
         <div class="gate" id="gate"><div class="arm"></div></div>
@@ -279,10 +323,6 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
 
       <div class="group-title">Existing reservation</div>
       <div class="row">
-        <div class="field">
-          <label for="hours">Hours parked</label>
-          <input type="number" id="hours" min="1" max="72" step="1" value="2">
-        </div>
         <button class="btn" id="btnSearch">Search plate</button>
         <button class="btn" id="btnCancel">Cancel</button>
         <button class="btn" id="btnCheckout">Check out</button>
@@ -299,32 +339,43 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
     </div>
 
+    <div class="stack">
+      <div class="panel">
+        <h2>Request board</h2>
+        <p class="why">Min heap. The most urgent request is always at the top, and it is the next one served.</p>
+        <p class="cx-note">Add a request: O(log n). Take the top one out: O(log n). Look at the top: O(1).</p>
+        <div id="heapEl"></div>
+      </div>
+      <div class="panel">
+        <h2>Code behind this step</h2>
+        <p class="why">The lines that just ran are lit. The time on the right is how long that line takes.</p>
+        <div id="codeEl"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="Log and data structures">
     <div class="panel" aria-labelledby="hLog">
       <h2 id="hLog">What just happened</h2>
       <p class="why">Each line names the data structure that did the work.</p>
       <ol class="log" id="log"></ol>
     </div>
-  </section>
-
-  <section class="stage" aria-label="Data structures">
-    <div class="panel">
-      <h2>Request board</h2>
-      <p class="why">Min heap. The most urgent request is always at the top, and it is the next one served.</p>
-      <div id="heapEl"></div>
-    </div>
     <div class="panel">
       <h2>Key cabinet</h2>
       <p class="why">Hash table with 10 hooks. A plate is added up and divided by 10 to pick its hook. Two plates on one hook is a collision, kept as a chain.</p>
+      <p class="cx-note">Add, search, remove: O(1) on average. O(n) in the worst case, when every plate lands on one hook.</p>
       <div class="cabinet" id="hashEl"></div>
     </div>
     <div class="panel">
       <h2>Bay directory</h2>
       <p class="why">Binary search tree of bay numbers. Smaller numbers go left, bigger go right, so the smallest free bay is found by walking left first.</p>
+      <p class="cx-note">Add and search: O(h), where h is the height. That is about O(log n) when balanced and O(n) when the tree leans to one side. Finding the smallest free bay: O(n) at worst.</p>
       <div id="bstEl"></div>
     </div>
     <div class="panel">
       <h2>Site map</h2>
       <p class="why">Graph of the entrance and bays. Numbers on the lines are distances in metres, and the nearest free bay comes from Dijkstra's algorithm.</p>
+      <p class="cx-note">Dijkstra on an adjacency matrix: O(V&sup2;), where V is the number of nodes (gate plus bays).</p>
       <div id="graphEl"></div>
     </div>
   </section>
@@ -336,10 +387,11 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
 (function () {
   'use strict';
 
-  var MAX_SLOTS = 50, MAX_REQUESTS = 50, TABLE_SIZE = 10, RATE = 50, INF = 999999;
+  var MAX_SLOTS = 50, MAX_REQUESTS = 50, TABLE_SIZE = 10, INF = 999999;
   var SLOT_COUNT = 10;
   var TYPE_NAME = { 1: 'Emergency', 2: 'VIP', 3: 'Normal' };
-  var TYPE_COLOR = { 1: '#ff5a4f', 2: '#a78bfa', 3: '#62a0ea' };
+  var TYPE_COLOR = { 1: '#ff5a4f', 2: '#f4c430', 3: '#38d18a' };   // plate colours: red, yellow, green
+  var CAR_BODY = '#8f9aae';
   var TAGS = {
     BST: { name: 'Tree', color: '#38d18a' },
     Heap: { name: 'Heap', color: '#a78bfa' },
@@ -497,7 +549,72 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
 
   var bst, heap, queue, hash, graph, requestNo, flashBucket = -1, nearestHit = -1;
   var cars = {};            // plate -> { el, seq, state, slot }
-  var demoToken = 0, gateTimer = null;
+  var demoToken = 0, gateTimer = null, nextGate = null;
+  var liveItems = [];
+
+  // Lines copied from main.cpp, shortened to the parts that matter.
+  function leaveCode(title, doneLine) {
+    return { title: title, lines: [
+      { id: 'c1', ds: 'Hash', t: 'int slotID = hashTable.search(plate);', cx: 'O(1) avg' },
+      { id: 'c2', ds: 'Info', t: 'if (slotID == -1)', cx: '' },
+      { id: 'c3', ds: 'Info', t: '    cout << "No reservation found for " << plate << endl;', cx: 'O(1)' },
+      { id: 'c4', ds: 'Hash', t: 'hashTable.remove(plate);', cx: 'O(1) avg' },
+      { id: 'c5', ds: 'BST', t: 'int index = tree.search(slotID);', cx: 'O(h)' },
+      { id: 'c6', ds: 'BST', t: 'tree.data[index].markFree();', cx: 'O(1)' },
+      { id: 'c7', ds: 'Info', t: doneLine, cx: 'O(1)' },
+      { id: 'c8', ds: 'Queue', t: 'giveSlotToWaiting(index);', cx: '' },
+      { id: 'c9', ds: 'Queue', t: '// inside giveSlotToWaiting:', cx: '' },
+      { id: 'c10', ds: 'Queue', t: 'if (waitingList.isEmpty())', cx: 'O(1)' },
+      { id: 'c11', ds: 'Queue', t: '    return;', cx: '' },
+      { id: 'c12', ds: 'Queue', t: 'Request r = waitingList.dequeue();', cx: 'O(1)' },
+      { id: 'c13', ds: 'BST', t: 'tree.data[index].markOccupied(r.plate);', cx: 'O(1)' },
+      { id: 'c14', ds: 'Hash', t: 'hashTable.insert(r.plate, tree.data[index].slotID);', cx: 'O(1) avg' },
+      { id: 'c15', ds: 'Info', t: 'cout << r.plate << " from the waiting list got Slot " << tree.data[index].slotID << endl;', cx: 'O(1)' }
+    ] };
+  }
+
+  var CODE = {
+    add: { title: 'addRequest()  (menu 4)', lines: [
+      { id: 'a1', ds: 'Hash', t: 'if (hashTable.search(plate) != -1 || isPending(plate) || isWaiting(plate))', cx: 'O(n)' },
+      { id: 'a2', ds: 'Heap', t: 'if (heap.isFull())', cx: 'O(1)' },
+      { id: 'a3', ds: 'Heap', t: 'heap.insert(Request(plate, type, requestCounter));', cx: 'O(log n)' },
+      { id: 'a4', ds: 'Info', t: 'requestCounter++;', cx: 'O(1)' },
+      { id: 'a5', ds: 'Info', t: 'cout << "Request added" << endl;', cx: 'O(1)' }
+    ] },
+    process: { title: 'processNextRequest()  (menu 5)', lines: [
+      { id: 'p1', ds: 'Heap', t: 'Request r = heap.extractMin();', cx: 'O(log n)' },
+      { id: 'p2', ds: 'BST', t: 'int index = tree.findFreeSlot();', cx: 'see BST.h' },
+      { id: 'p3', ds: 'Queue', t: 'if (index == -1)', cx: '' },
+      { id: 'p4', ds: 'Queue', t: '    waitingList.enqueue(r);', cx: 'O(1)' },
+      { id: 'p5', ds: 'Queue', t: '    cout << r.plate << " did not get a slot, added to the waiting list" << endl;', cx: 'O(1)' },
+      { id: 'p6', ds: 'BST', t: 'else', cx: '' },
+      { id: 'p7', ds: 'BST', t: '    tree.data[index].markOccupied(r.plate);', cx: 'O(1)' },
+      { id: 'p8', ds: 'Hash', t: '    hashTable.insert(r.plate, tree.data[index].slotID);', cx: 'O(1) avg' },
+      { id: 'p9', ds: 'Info', t: '    cout << r.plate << " got Slot " << tree.data[index].slotID << endl;', cx: 'O(1)' }
+    ] },
+    cancel: leaveCode('cancelReservation()  (menu 9)', 'cout << "Reservation cancelled, Slot " << slotID << " is free" << endl;'),
+    checkout: leaveCode('checkout()  (menu 10)', 'cout << plate << " checked out from Slot " << slotID << endl;'),
+    search: { title: 'searchReservation()  (menu 8)', lines: [
+      { id: 's1', ds: 'Hash', t: 'int slotID = hashTable.search(plate);', cx: 'O(1) avg' },
+      { id: 's2', ds: 'Info', t: 'if (slotID == -1)', cx: '' },
+      { id: 's3', ds: 'Queue', t: '    if (isWaiting(plate))', cx: 'O(n)' },
+      { id: 's4', ds: 'Queue', t: '        cout << plate << " is in the waiting list" << endl;', cx: 'O(1)' },
+      { id: 's5', ds: 'Heap', t: '    else if (isPending(plate))', cx: 'O(n)' },
+      { id: 's6', ds: 'Heap', t: '        cout << plate << " is a pending request, no slot yet" << endl;', cx: 'O(1)' },
+      { id: 's7', ds: 'Info', t: '    else', cx: '' },
+      { id: 's8', ds: 'Info', t: '        cout << "No reservation found for " << plate << endl;', cx: 'O(1)' },
+      { id: 's9', ds: 'BST', t: 'int index = tree.search(slotID);', cx: 'O(h)' },
+      { id: 's10', ds: 'Info', t: 'cout << plate << " -> ";', cx: 'O(1)' },
+      { id: 's11', ds: 'BST', t: 'tree.data[index].show();', cx: 'O(1)' }
+    ] },
+    nearest: { title: 'nearestFreeSlot()  (menu 11)', lines: [
+      { id: 'n1', ds: 'Info', t: 'int start = readInt();', cx: 'O(1)' },
+      { id: 'n2', ds: 'Graph', t: 'int id = graph.suggestNearestFreeSlot(start, tree);', cx: 'O(V^2)' },
+      { id: 'n3', ds: 'Info', t: 'if (id == -1)', cx: '' },
+      { id: 'n4', ds: 'Info', t: '    cout << "No free slot found, or the start point is not on the map" << endl;', cx: 'O(1)' },
+      { id: 'n5', ds: 'Info', t: 'cout << "Nearest free slot: Slot " << id << " (" << graph.lastDistance << " m away)" << endl;', cx: 'O(1)' }
+    ] }
+  };
 
   var $ = function (id) { return document.getElementById(id); };
   var scene = $('scene'), laneEl = $('lane'), gateEl = $('gate'), roadEl = $('road');
@@ -541,6 +658,39 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
     var ol = $('log');
     ol.insertBefore(li, ol.firstChild);
     while (ol.children.length > 60) ol.removeChild(ol.lastChild);
+    pushLive(t, text);
+  }
+
+  function pushLive(t, text) {
+    liveItems.push({ t: t, text: text });
+    while (liveItems.length > 4) liveItems.shift();
+    var h = '';
+    liveItems.forEach(function (it) {
+      h += '<li><span class="tag" style="--d:' + it.t.color + '"><i></i>' + it.t.name + '</span><span>' + esc(it.text) + '</span></li>';
+    });
+    $('liveLines').innerHTML = h;
+  }
+
+  function resetLive() {
+    liveItems = [];
+    $('liveLines').innerHTML = '<li class="idle">Nothing is running yet. Use the attendant desk or play the demo.</li>';
+  }
+
+  function showCode(key, active) {
+    var el = $('codeEl'), c = key ? CODE[key] : null;
+    if (!c) { el.innerHTML = '<p class="empty">Run an action from the attendant desk and its C++ lines appear here.</p>'; return; }
+    var h = '<p class="code-op">' + esc(c.title) + '</p><div class="code">';
+    c.lines.forEach(function (l) {
+      var on = active.indexOf(l.id) !== -1;
+      h += '<div class="cl' + (on ? ' on' : '') + '" style="--d:' + TAGS[l.ds].color + '"><code>' + esc(l.t) + '</code><span class="cx">' + esc(l.cx) + '</span></div>';
+    });
+    el.innerHTML = h + '</div><p class="code-note">Lines copied from main.cpp, shortened to the parts that matter. h is the tree height, V the number of graph nodes.</p>';
+  }
+
+  function beginOp(key) {
+    liveItems = [];
+    $('liveLines').innerHTML = '';
+    showCode(key, []);
   }
 
   /* ================= car animation ================= */
@@ -576,8 +726,9 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
   function createCar(r, at) {
     var el = document.createElement('div');
     el.className = 'car';
-    el.style.setProperty('--c', TYPE_COLOR[r.priority]);
-    el.innerHTML = carSVG(r.priority) + '<span class="plate">' + esc(r.plate) + '</span>';
+    el.style.setProperty('--c', CAR_BODY);
+    el.style.setProperty('--pc', TYPE_COLOR[r.priority]);
+    el.innerHTML = carSVG(r.priority) + '<span class="plate"><b>' + esc(r.plate) + '</b><i>' + TYPE_NAME[r.priority] + '</i></span>';
     scene.appendChild(el);
     var c = { el: el, seq: 0, state: 'new', slot: 0, type: r.priority };
     cars[r.plate] = c;
@@ -726,8 +877,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
     var tip = '<text x="' + (root.x * cw + cw / 2 + 4) + '" y="12" text-anchor="middle" font-size="14" fill="#f4c430">next out</text>';
     var legend = '<g font-size="13" fill="#98a2b3">' +
       '<circle cx="' + (W - 200) + '" cy="' + (H - 6) + '" r="5" fill="#ff5a4f"/><text x="' + (W - 192) + '" y="' + (H - 2) + '">Emergency</text>' +
-      '<circle cx="' + (W - 118) + '" cy="' + (H - 6) + '" r="5" fill="#a78bfa"/><text x="' + (W - 110) + '" y="' + (H - 2) + '">VIP</text>' +
-      '<circle cx="' + (W - 70) + '" cy="' + (H - 6) + '" r="5" fill="#62a0ea"/><text x="' + (W - 62) + '" y="' + (H - 2) + '">Normal</text></g>';
+      '<circle cx="' + (W - 118) + '" cy="' + (H - 6) + '" r="5" fill="#f4c430"/><text x="' + (W - 110) + '" y="' + (H - 2) + '">VIP</text>' +
+      '<circle cx="' + (W - 70) + '" cy="' + (H - 6) + '" r="5" fill="#38d18a"/><text x="' + (W - 62) + '" y="' + (H - 2) + '">Normal</text></g>';
     var VW = Math.max(W, 330), VH = H + 20;
     el.innerHTML = '<svg class="diagram" style="width:' + VW + 'px;max-width:100%" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Heap of pending requests">' + lines + nodes + tip + legend + '</svg>';
   }
@@ -806,9 +957,11 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
   function addRequest(plate, type) {
     if (!checkPlate(plate, true)) return false;
     if (heap.count() >= MAX_REQUESTS) { msg('The request board is full.', 'warn'); return false; }
+    beginOp('add');
     var r = { plate: plate, priority: type, no: requestNo++ };
     heap.insert(r);
     log('Heap', plate + ' added as ' + TYPE_NAME[type] + ' (request ' + r.no + '). It moves up until its parent is more urgent.');
+    showCode('add', ['a1', 'a2', 'a3', 'a4', 'a5']);
     msg(plate + ' is on the request board.', 'ok');
     renderAll();
     return true;
@@ -825,16 +978,25 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
   }
 
   function processNext() {
-    if (heap.count() === 0) { msg('No pending requests. Add a request first.', 'warn'); return false; }
+    if (heap.count() === 0) {
+      beginOp('process');
+      log('Info', 'There is no pending request to process. Add a request first.');
+      msg('No pending requests. Add a request first.', 'warn');
+      return false;
+    }
+    beginOp('process');
     var r = heap.extractMin();
     log('Heap', 'Most urgent request out: ' + r.plate + ' (' + TYPE_NAME[r.priority] + ', request ' + r.no + ').');
     var idx = bst.findFree(bst.root);
     if (idx === -1) {
       queue.push(r);
       log('Queue', 'No free bay. ' + r.plate + ' joins the waiting lane at position ' + queue.length + '.');
+      msg('No parking slot is free right now. ' + r.plate + ' is added to the waiting list.', 'warn');
+      showCode('process', ['p1', 'p2', 'p3', 'p4', 'p5']);
       var c = createCar(r); c.state = 'queue';
       layoutQueue(false);
     } else {
+      showCode('process', ['p1', 'p2', 'p6', 'p7', 'p8', 'p9']);
       allocate(r, bst.data[idx].id, false);
     }
     renderAll();
@@ -843,8 +1005,11 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
 
   function leave(plate, mode) {
     if (!checkPlate(plate, false)) return false;
+    var key = mode === 'checkout' ? 'checkout' : 'cancel';
+    beginOp(key);
     var slotId = hash.search(plate);
     if (slotId === -1) {
+      showCode(key, ['c1', 'c2', 'c3']);
       var qi = queue.findIndex(function (r) { return r.plate === plate; });
       if (qi !== -1) msg(plate + ' is still in the waiting lane (position ' + (qi + 1) + '), so it has no bay yet.', 'warn');
       else if (heap.a.some(function (r) { return r.plate === plate; })) msg(plate + ' is still a pending request.', 'warn');
@@ -852,24 +1017,19 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
       log('Hash', 'Looked up ' + plate + ' on hook ' + hash.hash(plate) + ': not found.');
       return false;
     }
-    var fee = 0;
-    if (mode === 'checkout') {
-      var hours = +$('hours').value;
-      if (!(hours > 0)) { msg('Enter the hours parked (1 or more).', 'warn'); return false; }
-      fee = hours * RATE;
-    }
     hash.remove(plate);
     var idx = bst.search(slotId);
     bst.data[idx].free = true; bst.data[idx].plate = '';
     log('Hash', plate + ' removed from hook ' + hash.hash(plate) + '.');
     if (mode === 'checkout') {
-      log('Info', plate + ' checks out of bay ' + slotId + '. Fee: ' + $('hours').value + ' h x Rs ' + RATE + ' = Rs ' + fee + '.');
-      msg(plate + ' checked out. Fee: Rs ' + fee + '.', 'ok');
+          log('Info', plate + ' checks out of bay ' + slotId + '.');
+          msg(plate + ' checked out.', 'ok');
     } else {
       log('Info', 'Reservation for ' + plate + ' cancelled. Bay ' + slotId + ' is free again.');
       msg('Reservation for ' + plate + ' cancelled.', 'ok');
     }
     exitCar(plate);
+    showCode(key, ['c1', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10'].concat(queue.length > 0 ? ['c12', 'c13', 'c14', 'c15'] : ['c11']));
     if (queue.length > 0) {
       var nxt = queue.shift();
       log('Queue', nxt.plate + ' was first in the waiting lane, so it leaves the queue for the freed bay.');
@@ -890,6 +1050,13 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
   function searchPlate(plate) {
     if (!checkPlate(plate, false)) return;
     var id = hash.search(plate), b = hash.hash(plate);
+    beginOp('search');
+    var act;
+    if (id !== -1) act = ['s1', 's9', 's10', 's11'];
+    else if (queue.some(function (r) { return r.plate === plate; })) act = ['s1', 's2', 's3', 's4'];
+    else if (heap.a.some(function (r) { return r.plate === plate; })) act = ['s1', 's2', 's3', 's5', 's6'];
+    else act = ['s1', 's2', 's3', 's5', 's7', 's8'];
+    showCode('search', act);
     if (id !== -1) {
       log('Hash', plate + ' hashes to hook ' + b + ' and is found there: bay ' + id + '.');
       msg(plate + ' is in bay ' + id + '.', 'ok');
@@ -905,7 +1072,9 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
 
   function nearest() {
     var start = +$('startSel').value;
+    beginOp('nearest');
     var id = graph.nearestFree(start, bst);
+    showCode('nearest', id === -1 ? ['n1', 'n2', 'n3', 'n4'] : ['n1', 'n2', 'n5']);
     var from = start === 0 ? 'the entrance' : 'bay ' + start;
     if (id === -1) {
       log('Graph', 'No free bay can be reached from ' + from + '.');
@@ -930,6 +1099,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
   function initWorld(quiet) {
     clearCars();
     $('log').innerHTML = '';
+    resetLive(); showCode(null);
     bst = new BST(); heap = new MinHeap(); queue = []; hash = new HashTable();
     graph = new Graph(SLOT_COUNT + 1); requestNo = 1; flashBucket = -1; nearestHit = -1;
     graph.addNode(0);
@@ -961,37 +1131,79 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
 
   /* ================= scripted demo ================= */
 
-  async function playDemo() {
-    var t = ++demoToken, btn = $('btnDemo');
-    btn.disabled = true;
-    var go = async function (ms) { await sleep(ms); return t === demoToken; };
-    try {
-      initWorld();
-      if (!await go(1200)) return;
-      var first = [['AB1', 3], ['LHR5', 2], ['AMB-1', 1], ['BA1', 3]], i;
-      for (i = 0; i < first.length; i++) { addRequest(first[i][0], first[i][1]); if (!await go(700)) return; }
-      if (!await go(600)) return;
-      for (i = 0; i < 4; i++) { processNext(); if (!await go(2200)) return; }
-      for (i = 1; i <= 8; i++) { addRequest('CAR-0' + i, 3); if (!await go(280)) return; }
-      if (!await go(600)) return;
-      for (i = 0; i < 8; i++) { processNext(); if (!await go(1900)) return; }
-      if (!await go(1200)) return;
-      $('hours').value = 2;
-      leave('AB1', 'checkout');
-      if (!await go(4200)) return;
-      $('startSel').value = '3';
-      nearest();
-      if (!await go(2600)) return;
-      $('plate').value = 'BA1';
-      searchPlate('BA1');
-    } finally {
-      if (t === demoToken) btn.disabled = false;
+  var DEMO = [
+    { t: 'Add AB1 as a Normal request. The min heap stores it.', ms: 2800, run: function () { addRequest('AB1', 3); } },
+    { t: 'Add LHR5 as a VIP request. The heap moves it above AB1.', ms: 2800, run: function () { addRequest('LHR5', 2); } },
+    { t: 'Add AMB-1 as an Emergency request. It rises to the top of the heap.', ms: 2800, run: function () { addRequest('AMB-1', 1); } },
+    { t: 'Add BA1 as a Normal request.', ms: 2800, run: function () { addRequest('BA1', 3); } },
+    { t: 'Process next. The heap gives the most urgent car, AMB-1. The tree finds bay 1 and the hash table saves the plate.', ms: 4200, run: function () { processNext(); } },
+    { t: 'Process next. LHR5 is VIP, so it goes before the Normal requests.', ms: 4200, run: function () { processNext(); } },
+    { t: 'Process next. AB1 and BA1 are both Normal, so the earlier request, AB1, goes first.', ms: 4200, run: function () { processNext(); } },
+    { t: 'Process next. BA1 gets bay 4. AB1 and BA1 land on the same hook: a collision, kept as a chain.', ms: 4600, run: function () { processNext(); } },
+    { t: 'Add 8 more Normal requests, CAR-01 to CAR-08.', ms: 3600, run: function () {
+      for (var i = 1; i <= 8; i++) addRequest('CAR-0' + i, 3);
+      log('Info', 'CAR-01 to CAR-08 added. All are Normal, so the heap keeps them in arrival order.');
+    } },
+    { t: 'Process next (1 of 8). The tree gives the smallest free bay.', ms: 3800, run: function () { processNext(); } },
+    { t: 'Process next (2 of 8).', ms: 3800, run: function () { processNext(); } },
+    { t: 'Process next (3 of 8).', ms: 3800, run: function () { processNext(); } },
+    { t: 'Process next (4 of 8).', ms: 3800, run: function () { processNext(); } },
+    { t: 'Process next (5 of 8).', ms: 3800, run: function () { processNext(); } },
+    { t: 'Process next (6 of 8). This takes the last free bay.', ms: 3800, run: function () { processNext(); } },
+    { t: 'Process next (7 of 8). No bay is free, so the car joins the waiting lane (queue).', ms: 3800, run: function () { processNext(); } },
+    { t: 'Process next (8 of 8). It joins the queue behind CAR-07.', ms: 3800, run: function () { processNext(); } },
+    { t: 'AB1 checks out of bay 3. The first car in the queue, CAR-07, takes the freed bay.', ms: 5400, run: function () { leave('AB1', 'checkout'); } },
+    { t: 'Cancel the reservation of CAR-05. The next car in the queue, CAR-08, takes its bay.', ms: 5400, run: function () { leave('CAR-05', 'cancel'); } },
+    { t: 'CAR-04 checks out. The queue is empty now, so its bay stays free.', ms: 5000, run: function () { leave('CAR-04', 'checkout'); } },
+    { t: 'Find the nearest free bay from bay 3. Dijkstra walks the graph.', ms: 4200, run: function () { $('startSel').value = '3'; nearest(); } },
+    { t: 'Search for BA1. The hash table jumps straight to its hook.', ms: 4200, run: function () { $('plate').value = 'BA1'; searchPlate('BA1'); } }
+  ];
+
+  function setDemoUI(on, mode) {
+    $('live').classList.toggle('demo-on', on);
+    $('btnNext').hidden = !(on && mode === 'step');
+    $('btnStop').textContent = 'Stop demo';
+    $('btnDemo').disabled = on; $('btnStepDemo').disabled = on;
+  }
+
+  function demoCaption(text) { $('demoCap').textContent = text; }
+
+  async function playDemo(mode) {
+    var t = ++demoToken, i;
+    nextGate = null;
+    setDemoUI(true, mode);
+    initWorld();
+    if (mode === 'step') {
+      demoCaption('Step by step demo. Press Next step to begin.');
+    } else {
+      demoCaption('Demo is starting. Each step stays on screen for a few seconds.');
+      await sleep(1800);
+      if (t !== demoToken) return;
     }
+    for (i = 0; i < DEMO.length; i++) {
+      if (mode === 'step') {
+        await new Promise(function (res) { nextGate = res; });
+        if (t !== demoToken) return;
+      }
+      demoCaption('Step ' + (i + 1) + ' of ' + DEMO.length + ': ' + DEMO[i].t);
+      DEMO[i].run();
+      if (mode === 'auto') {
+        await sleep(DEMO[i].ms);
+        if (t !== demoToken) return;
+      }
+    }
+    demoCaption('Demo finished. Play it again or use the attendant desk.');
+    $('btnNext').hidden = true; $('btnStop').textContent = 'Close';
+    $('btnDemo').disabled = false; $('btnStepDemo').disabled = false;
   }
 
   /* ================= wiring ================= */
 
-  function stopDemo() { demoToken++; $('btnDemo').disabled = false; }
+  function stopDemo() {
+    demoToken++;
+    if (nextGate) { var g = nextGate; nextGate = null; g(); }
+    setDemoUI(false);
+  }
 
   $('btnAdd').addEventListener('click', function () { stopDemo(); if (addRequest(cleanPlate(), readType())) { $('plate').value = ''; $('plate').focus(); } });
   $('btnProcess').addEventListener('click', function () { stopDemo(); processNext(); });
@@ -1001,7 +1213,10 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
   $('btnNearest').addEventListener('click', function () { stopDemo(); nearest(); });
   $('btnSample').addEventListener('click', function () { stopDemo(); loadSample(); });
   $('btnReset').addEventListener('click', function () { stopDemo(); initWorld(); msg('Everything is back to the start.', 'ok'); });
-  $('btnDemo').addEventListener('click', playDemo);
+  $('btnDemo').addEventListener('click', function () { playDemo('auto'); });
+  $('btnStepDemo').addEventListener('click', function () { playDemo('step'); });
+  $('btnNext').addEventListener('click', function () { if (nextGate) { var g = nextGate; nextGate = null; g(); } });
+  $('btnStop').addEventListener('click', stopDemo);
   $('plate').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { stopDemo(); if (addRequest(cleanPlate(), readType())) $('plate').value = ''; }
   });
