@@ -166,14 +166,20 @@ header.top {
 
 /* ---------- code panel ---------- */
 .stack { display: grid; gap: 16px; align-content: start; }
-.cx-note { margin: -6px 0 12px; font-size: 13px; color: var(--hazard); }
 .code-op { font: 600 16px "Barlow Condensed", sans-serif; margin: 0 0 6px; }
 .code { font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.cl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 2px 8px; border-left: 3px solid transparent; color: #8a94a7; }
+.cl { padding: 2px 8px; border-left: 3px solid transparent; color: #8a94a7; }
 .cl code { font: inherit; white-space: pre; overflow-x: auto; }
-.cl .cx { font: 600 14px "Barlow Condensed", sans-serif; white-space: nowrap; align-self: center; }
 .cl.on { color: var(--paint); background: rgba(255, 255, 255, .05); border-left-color: var(--d); }
-.cl.on .cx { color: var(--hazard); }
+.cxbox { margin-top: 16px; }
+.cxbox .scroll { overflow-x: auto; }
+.cxbox table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cxbox th { text-align: left; font-weight: 500; color: var(--muted); padding: 4px 10px 6px; }
+.cxbox td { padding: 7px 10px; border-top: 1px solid var(--rule); vertical-align: top; }
+.cxbox td.ds { font: 600 17px "Barlow Condensed", sans-serif; white-space: nowrap; }
+.cxbox td.time { font: 600 17px "Barlow Condensed", sans-serif; color: var(--hazard); white-space: nowrap; }
+.cxbox td.why { color: var(--muted); }
+.cxbox tr.grp td { border-top-color: #4a5468; }
 .code-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 
 /* ---------- desk: controls + log ---------- */
@@ -279,7 +285,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
       <div class="scene" id="scene">
         <div class="kerb top">
           <strong>Waiting lane</strong>
-          <span>Queue: first car in is the first car out. Joining the back and leaving the front both take O(1).</span>
+          <span>Queue: first car in is the first car out.</span>
         </div>
         <div class="road lane" id="lane"></div>
         <div class="gate" id="gate"><div class="arm"></div></div>
@@ -343,12 +349,11 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
       <div class="panel">
         <h2>Request board</h2>
         <p class="why">Min heap. The most urgent request is always at the top, and it is the next one served.</p>
-        <p class="cx-note">Add a request: O(log n). Take the top one out: O(log n). Look at the top: O(1).</p>
         <div id="heapEl"></div>
       </div>
       <div class="panel">
         <h2>Code behind this step</h2>
-        <p class="why">The lines that just ran are lit. The time on the right is how long that line takes.</p>
+        <p class="why">The lines that just ran are lit.</p>
         <div id="codeEl"></div>
       </div>
     </div>
@@ -363,20 +368,39 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
     <div class="panel">
       <h2>Key cabinet</h2>
       <p class="why">Hash table with 10 hooks. A plate is added up and divided by 10 to pick its hook. Two plates on one hook is a collision, kept as a chain.</p>
-      <p class="cx-note">Add, search, remove: O(1) on average. O(n) in the worst case, when every plate lands on one hook.</p>
       <div class="cabinet" id="hashEl"></div>
     </div>
     <div class="panel">
       <h2>Bay directory</h2>
       <p class="why">Binary search tree of bay numbers. Smaller numbers go left, bigger go right, so the smallest free bay is found by walking left first.</p>
-      <p class="cx-note">Add and search: O(h), where h is the height. That is about O(log n) when balanced and O(n) when the tree leans to one side. Finding the smallest free bay: O(n) at worst.</p>
       <div id="bstEl"></div>
     </div>
     <div class="panel">
       <h2>Site map</h2>
       <p class="why">Graph of the entrance and bays. Numbers on the lines are distances in metres, and the nearest free bay comes from Dijkstra's algorithm.</p>
-      <p class="cx-note">Dijkstra on an adjacency matrix: O(V&sup2;), where V is the number of nodes (gate plus bays).</p>
       <div id="graphEl"></div>
+    </div>
+  </section>
+
+  <section class="panel cxbox" aria-labelledby="hCx">
+    <h2 id="hCx">Time complexities</h2>
+    <p class="why">n is the number of items, h is the height of the BST, V is the number of nodes in the graph.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Data structure</th><th>Operation</th><th>Time</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td class="ds" rowspan="2">Min heap</td><td>Add a request (insert)</td><td class="time">O(log n)</td><td class="why">The new request moves up at most the height of the heap.</td></tr>
+          <tr><td>Take the most urgent (extractMin)</td><td class="time">O(log n)</td><td class="why">The last request moves down at most the height of the heap.</td></tr>
+          <tr class="grp"><td class="ds">Queue</td><td>enqueue, dequeue</td><td class="time">O(1)</td><td class="why">Only the front and back positions change.</td></tr>
+          <tr class="grp"><td class="ds">Hash table</td><td>insert, search, remove</td><td class="time">O(1) average, O(n) worst</td><td class="why">The hook is picked directly. Worst case, every plate sits on one hook.</td></tr>
+          <tr class="grp"><td class="ds" rowspan="4">BST</td><td>search</td><td class="time">O(h)</td><td class="why">One path from the root down.</td></tr>
+          <tr><td>insert</td><td class="time">O(n) worst</td><td class="why">The walk down is O(h), plus a scan of the array to find an empty place.</td></tr>
+          <tr><td>delete</td><td class="time">O(h)</td><td class="why">Finding the node and removing it both follow one path down.</td></tr>
+          <tr><td>smallest free slot</td><td class="time">O(h) best, O(n) worst</td><td class="why">Walks left first and stops at the first free slot. It may have to visit every node.</td></tr>
+          <tr class="grp"><td class="ds">Graph</td><td>nearest free slot (Dijkstra, matrix)</td><td class="time">O(V&sup2;)</td><td class="why">Picks the closest node V times and looks at V neighbours each time.</td></tr>
+          <tr class="grp"><td class="ds">Plain loops</td><td>isPending, isWaiting</td><td class="time">O(n)</td><td class="why">Check the requests one by one.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
@@ -555,64 +579,64 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
   // Lines copied from main.cpp, shortened to the parts that matter.
   function leaveCode(title, doneLine) {
     return { title: title, lines: [
-      { id: 'c1', ds: 'Hash', t: 'int slotID = hashTable.search(plate);', cx: 'O(1) avg' },
-      { id: 'c2', ds: 'Info', t: 'if (slotID == -1)', cx: '' },
-      { id: 'c3', ds: 'Info', t: '    cout << "No reservation found for " << plate << endl;', cx: 'O(1)' },
-      { id: 'c4', ds: 'Hash', t: 'hashTable.remove(plate);', cx: 'O(1) avg' },
-      { id: 'c5', ds: 'BST', t: 'int index = tree.search(slotID);', cx: 'O(h)' },
-      { id: 'c6', ds: 'BST', t: 'tree.data[index].markFree();', cx: 'O(1)' },
-      { id: 'c7', ds: 'Info', t: doneLine, cx: 'O(1)' },
-      { id: 'c8', ds: 'Queue', t: 'giveSlotToWaiting(index);', cx: '' },
-      { id: 'c9', ds: 'Queue', t: '// inside giveSlotToWaiting:', cx: '' },
-      { id: 'c10', ds: 'Queue', t: 'if (waitingList.isEmpty())', cx: 'O(1)' },
-      { id: 'c11', ds: 'Queue', t: '    return;', cx: '' },
-      { id: 'c12', ds: 'Queue', t: 'Request r = waitingList.dequeue();', cx: 'O(1)' },
-      { id: 'c13', ds: 'BST', t: 'tree.data[index].markOccupied(r.plate);', cx: 'O(1)' },
-      { id: 'c14', ds: 'Hash', t: 'hashTable.insert(r.plate, tree.data[index].slotID);', cx: 'O(1) avg' },
-      { id: 'c15', ds: 'Info', t: 'cout << r.plate << " from the waiting list got Slot " << tree.data[index].slotID << endl;', cx: 'O(1)' }
+      { id: 'c1', ds: 'Hash', t: 'int slotID = hashTable.search(plate);' },
+      { id: 'c2', ds: 'Info', t: 'if (slotID == -1)' },
+      { id: 'c3', ds: 'Info', t: '    cout << "No reservation found for " << plate << endl;' },
+      { id: 'c4', ds: 'Hash', t: 'hashTable.remove(plate);' },
+      { id: 'c5', ds: 'BST', t: 'int index = tree.search(slotID);' },
+      { id: 'c6', ds: 'BST', t: 'tree.data[index].markFree();' },
+      { id: 'c7', ds: 'Info', t: doneLine },
+      { id: 'c8', ds: 'Queue', t: 'giveSlotToWaiting(index);' },
+      { id: 'c9', ds: 'Queue', t: '// inside giveSlotToWaiting:' },
+      { id: 'c10', ds: 'Queue', t: 'if (waitingList.isEmpty())' },
+      { id: 'c11', ds: 'Queue', t: '    return;' },
+      { id: 'c12', ds: 'Queue', t: 'Request r = waitingList.dequeue();' },
+      { id: 'c13', ds: 'BST', t: 'tree.data[index].markOccupied(r.plate);' },
+      { id: 'c14', ds: 'Hash', t: 'hashTable.insert(r.plate, tree.data[index].slotID);' },
+      { id: 'c15', ds: 'Info', t: 'cout << r.plate << " from the waiting list got Slot " << tree.data[index].slotID << endl;' }
     ] };
   }
 
   var CODE = {
     add: { title: 'addRequest()  (menu 4)', lines: [
-      { id: 'a1', ds: 'Hash', t: 'if (hashTable.search(plate) != -1 || isPending(plate) || isWaiting(plate))', cx: 'O(n)' },
-      { id: 'a2', ds: 'Heap', t: 'if (heap.isFull())', cx: 'O(1)' },
-      { id: 'a3', ds: 'Heap', t: 'heap.insert(Request(plate, type, requestCounter));', cx: 'O(log n)' },
-      { id: 'a4', ds: 'Info', t: 'requestCounter++;', cx: 'O(1)' },
-      { id: 'a5', ds: 'Info', t: 'cout << "Request added" << endl;', cx: 'O(1)' }
+      { id: 'a1', ds: 'Hash', t: 'if (hashTable.search(plate) != -1 || isPending(plate) || isWaiting(plate))' },
+      { id: 'a2', ds: 'Heap', t: 'if (heap.isFull())' },
+      { id: 'a3', ds: 'Heap', t: 'heap.insert(Request(plate, type, requestCounter));' },
+      { id: 'a4', ds: 'Info', t: 'requestCounter++;' },
+      { id: 'a5', ds: 'Info', t: 'cout << "Request added" << endl;' }
     ] },
     process: { title: 'processNextRequest()  (menu 5)', lines: [
-      { id: 'p1', ds: 'Heap', t: 'Request r = heap.extractMin();', cx: 'O(log n)' },
-      { id: 'p2', ds: 'BST', t: 'int index = tree.findFreeSlot();', cx: 'see BST.h' },
-      { id: 'p3', ds: 'Queue', t: 'if (index == -1)', cx: '' },
-      { id: 'p4', ds: 'Queue', t: '    waitingList.enqueue(r);', cx: 'O(1)' },
-      { id: 'p5', ds: 'Queue', t: '    cout << r.plate << " did not get a slot, added to the waiting list" << endl;', cx: 'O(1)' },
-      { id: 'p6', ds: 'BST', t: 'else', cx: '' },
-      { id: 'p7', ds: 'BST', t: '    tree.data[index].markOccupied(r.plate);', cx: 'O(1)' },
-      { id: 'p8', ds: 'Hash', t: '    hashTable.insert(r.plate, tree.data[index].slotID);', cx: 'O(1) avg' },
-      { id: 'p9', ds: 'Info', t: '    cout << r.plate << " got Slot " << tree.data[index].slotID << endl;', cx: 'O(1)' }
+      { id: 'p1', ds: 'Heap', t: 'Request r = heap.extractMin();' },
+      { id: 'p2', ds: 'BST', t: 'int index = tree.findFreeSlot();' },
+      { id: 'p3', ds: 'Queue', t: 'if (index == -1)' },
+      { id: 'p4', ds: 'Queue', t: '    waitingList.enqueue(r);' },
+      { id: 'p5', ds: 'Queue', t: '    cout << r.plate << " did not get a slot, added to the waiting list" << endl;' },
+      { id: 'p6', ds: 'BST', t: 'else' },
+      { id: 'p7', ds: 'BST', t: '    tree.data[index].markOccupied(r.plate);' },
+      { id: 'p8', ds: 'Hash', t: '    hashTable.insert(r.plate, tree.data[index].slotID);' },
+      { id: 'p9', ds: 'Info', t: '    cout << r.plate << " got Slot " << tree.data[index].slotID << endl;' }
     ] },
     cancel: leaveCode('cancelReservation()  (menu 9)', 'cout << "Reservation cancelled, Slot " << slotID << " is free" << endl;'),
     checkout: leaveCode('checkout()  (menu 10)', 'cout << plate << " checked out from Slot " << slotID << endl;'),
     search: { title: 'searchReservation()  (menu 8)', lines: [
-      { id: 's1', ds: 'Hash', t: 'int slotID = hashTable.search(plate);', cx: 'O(1) avg' },
-      { id: 's2', ds: 'Info', t: 'if (slotID == -1)', cx: '' },
-      { id: 's3', ds: 'Queue', t: '    if (isWaiting(plate))', cx: 'O(n)' },
-      { id: 's4', ds: 'Queue', t: '        cout << plate << " is in the waiting list" << endl;', cx: 'O(1)' },
-      { id: 's5', ds: 'Heap', t: '    else if (isPending(plate))', cx: 'O(n)' },
-      { id: 's6', ds: 'Heap', t: '        cout << plate << " is a pending request, no slot yet" << endl;', cx: 'O(1)' },
-      { id: 's7', ds: 'Info', t: '    else', cx: '' },
-      { id: 's8', ds: 'Info', t: '        cout << "No reservation found for " << plate << endl;', cx: 'O(1)' },
-      { id: 's9', ds: 'BST', t: 'int index = tree.search(slotID);', cx: 'O(h)' },
-      { id: 's10', ds: 'Info', t: 'cout << plate << " -> ";', cx: 'O(1)' },
-      { id: 's11', ds: 'BST', t: 'tree.data[index].show();', cx: 'O(1)' }
+      { id: 's1', ds: 'Hash', t: 'int slotID = hashTable.search(plate);' },
+      { id: 's2', ds: 'Info', t: 'if (slotID == -1)' },
+      { id: 's3', ds: 'Queue', t: '    if (isWaiting(plate))' },
+      { id: 's4', ds: 'Queue', t: '        cout << plate << " is in the waiting list" << endl;' },
+      { id: 's5', ds: 'Heap', t: '    else if (isPending(plate))' },
+      { id: 's6', ds: 'Heap', t: '        cout << plate << " is a pending request, no slot yet" << endl;' },
+      { id: 's7', ds: 'Info', t: '    else' },
+      { id: 's8', ds: 'Info', t: '        cout << "No reservation found for " << plate << endl;' },
+      { id: 's9', ds: 'BST', t: 'int index = tree.search(slotID);' },
+      { id: 's10', ds: 'Info', t: 'cout << plate << " -> ";' },
+      { id: 's11', ds: 'BST', t: 'tree.data[index].show();' }
     ] },
     nearest: { title: 'nearestFreeSlot()  (menu 11)', lines: [
-      { id: 'n1', ds: 'Info', t: 'int start = readInt();', cx: 'O(1)' },
-      { id: 'n2', ds: 'Graph', t: 'int id = graph.suggestNearestFreeSlot(start, tree);', cx: 'O(V^2)' },
-      { id: 'n3', ds: 'Info', t: 'if (id == -1)', cx: '' },
-      { id: 'n4', ds: 'Info', t: '    cout << "No free slot found, or the start point is not on the map" << endl;', cx: 'O(1)' },
-      { id: 'n5', ds: 'Info', t: 'cout << "Nearest free slot: Slot " << id << " (" << graph.lastDistance << " m away)" << endl;', cx: 'O(1)' }
+      { id: 'n1', ds: 'Info', t: 'int start = readInt();' },
+      { id: 'n2', ds: 'Graph', t: 'int id = graph.suggestNearestFreeSlot(start, tree);' },
+      { id: 'n3', ds: 'Info', t: 'if (id == -1)' },
+      { id: 'n4', ds: 'Info', t: '    cout << "No free slot found, or the start point is not on the map" << endl;' },
+      { id: 'n5', ds: 'Info', t: 'cout << "Nearest free slot: Slot " << id << " (" << graph.lastDistance << " m away)" << endl;' }
     ] }
   };
 
@@ -682,9 +706,9 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
     var h = '<p class="code-op">' + esc(c.title) + '</p><div class="code">';
     c.lines.forEach(function (l) {
       var on = active.indexOf(l.id) !== -1;
-      h += '<div class="cl' + (on ? ' on' : '') + '" style="--d:' + TAGS[l.ds].color + '"><code>' + esc(l.t) + '</code><span class="cx">' + esc(l.cx) + '</span></div>';
+      h += '<div class="cl' + (on ? ' on' : '') + '" style="--d:' + TAGS[l.ds].color + '"><code>' + esc(l.t) + '</code></div>';
     });
-    el.innerHTML = h + '</div><p class="code-note">Lines copied from main.cpp, shortened to the parts that matter. h is the tree height, V the number of graph nodes.</p>';
+    el.innerHTML = h + '</div><p class="code-note">Lines copied from main.cpp, shortened to the parts that matter.</p>';
   }
 
   function beginOp(key) {
