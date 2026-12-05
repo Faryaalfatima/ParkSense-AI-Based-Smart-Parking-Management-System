@@ -1,0 +1,62 @@
+DSLab_AI3B_Group16_ParkSense
+Data Structures Lab - Semester Project
+
+PROJECT TITLE
+ParkSense - AI-Based Smart Parking Management System
+
+SECTION
+AI 3B
+
+GROUP NUMBER
+16
+
+GROUP MEMBERS
+1. Faryal Fatima - Roll No: 25F-0022
+2. Rameen - Roll No: 25F-0036
+
+GITHUB REPOSITORY
+https://github.com/Faryaalfatima/ParkSense-AI-Based-Smart-Parking-Management-System
+
+PROJECT DESCRIPTION
+ParkSense is a C++ console application that manages parking slots and reservations. It allocates free slots, handles requests by priority (Emergency, VIP, Normal), keeps a waiting list when the lot is full, and suggests the nearest free slot.
+
+DATA STRUCTURES USED
+- BST: stores all parking slots in Slot ID order (insert, search, delete, sorted display)
+- Min Heap: serves the most urgent request first (Emergency, then VIP, then Normal)
+- Queue: waiting list (first come, first served) when no slot is free
+- Hash Table: finds a reservation instantly from the number plate (chaining for collisions)
+- Graph: parking map; Dijkstra finds the nearest free slot
+
+FEATURES
+- Add, delete and display parking slots
+- Reservation requests with priority
+- Automatic slot allocation
+- Waiting list
+- Search and cancel by number plate
+- Nearby free slot suggestion
+- Checkout with fee calculation
+
+Linkdn post:
+
+Our Data Structures Lab semester project is done: ParkSense, an AI-based smart parking management system built in C++. 🚗
+
+ParkSense manages parking slots and reservations using five core data structures:
+- BST to store slots in sorted order
+- Min Heap to serve Emergency and VIP requests before Normal ones
+- Queue for the waiting list when the lot is full
+- Hash Table to find any reservation instantly by number plate
+- Graph (Dijkstra) to suggest the nearest free slot
+
+
+What we learned:
+
+> Choose the structure for the job. Seeing each one solve a real problem made Big-O mean something instead of just being a table to memorise.
+> Teamwork needs clear interfaces. Small mismatches (like a function returning an index instead of a pointer) only showed up at integration, and testing together caught them.
+
+In the age of AI, use it as a tutor, not a shortcut. We used AI for planning, brainstorming and the front end, but wrote and understood the core logic ourselves. If you cannot explain your code, you have not learned it yet.
+Thank you Mr.Shahroz Tariq  for guiding us throughout this lab & Faryal Fatima for being an exceptional teammate!
+
+Team: Faryal Fatima and Rameen
+GitHub: https://github.com/Faryaalfatima/ParkSense-AI-Based-Smart-Parking-Management-System
+
+#DataStructures #Cplusplus #FASTUniversity #ParkSense #AI #Teamwork #StudentProject
